@@ -42,8 +42,16 @@ class AplikasiParkir(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Kalkulator Tarif Parkir")
-        self.resizable(False, False)
+        self.resizable(True, True)
+        self.minsize(420, 480)
         self.configure(padx=20, pady=20)
+
+        # Membuat kolom dan baris utama fleksibel saat ukuran jendela diubah
+        self.columnconfigure(0, weight=0)
+        self.columnconfigure(1, weight=1)
+        self.columnconfigure(2, weight=0)
+        self.rowconfigure(7, weight=1)
+        self.rowconfigure(8, weight=1)
 
         self.var_plat = tk.StringVar()
         self.var_jenis = tk.StringVar(value="Motor")
@@ -54,13 +62,13 @@ class AplikasiParkir(tk.Tk):
 
     def buat_widget(self):
         ttk.Label(
-            self, text="ETIKET PARKIR", font=("Arial", 16, "bold")
-        ).grid(row=0, column=0, columnspan=3, pady=(0, 15))
+            self, text="ETIKET PARKIR", font=("Arial", 16, "bold"), anchor="center"
+        ).grid(row=0, column=0, columnspan=3, sticky="ew", pady=(0, 15))
 
         # Input
         ttk.Label(self, text="Plat Nomor").grid(row=1, column=0, sticky="w", pady=4)
-        ttk.Entry(self, textvariable=self.var_plat, width=28).grid(
-            row=1, column=1, columnspan=2, sticky="w"
+        ttk.Entry(self, textvariable=self.var_plat).grid(
+            row=1, column=1, columnspan=2, sticky="ew"
         )
 
         ttk.Label(self, text="Jenis Kendaraan").grid(row=2, column=0, sticky="w", pady=4)
@@ -69,18 +77,17 @@ class AplikasiParkir(tk.Tk):
             textvariable=self.var_jenis,
             values=list(TARIF.keys()),
             state="readonly",
-            width=25,
-        ).grid(row=2, column=1, columnspan=2, sticky="w")
+        ).grid(row=2, column=1, columnspan=2, sticky="ew")
 
         ttk.Label(self, text="Jam Masuk").grid(row=3, column=0, sticky="w", pady=4)
-        ttk.Entry(self, textvariable=self.var_masuk, width=28).grid(row=3, column=1, sticky="w")
+        ttk.Entry(self, textvariable=self.var_masuk).grid(row=3, column=1, sticky="ew")
         ttk.Button(
             self, text="Sekarang", width=10,
             command=lambda: self.var_masuk.set(datetime.now().strftime(FORMAT_WAKTU)),
         ).grid(row=3, column=2, padx=(5, 0))
 
         ttk.Label(self, text="Jam Keluar").grid(row=4, column=0, sticky="w", pady=4)
-        ttk.Entry(self, textvariable=self.var_keluar, width=28).grid(row=4, column=1, sticky="w")
+        ttk.Entry(self, textvariable=self.var_keluar).grid(row=4, column=1, sticky="ew")
         ttk.Button(
             self, text="Sekarang", width=10,
             command=lambda: self.var_keluar.set(datetime.now().strftime(FORMAT_WAKTU)),
@@ -89,7 +96,7 @@ class AplikasiParkir(tk.Tk):
         ttk.Label(
             self, text="Format: TTTT-BB-HH JJ:MM  (contoh 2026-11-27 08:30)",
             foreground="gray",
-        ).grid(row=5, column=0, columnspan=3, sticky="w", pady=(0, 8))
+        ).grid(row=5, column=0, columnspan=3, sticky="ew", pady=(0, 8))
 
         # Tombol
         frame_tombol = ttk.Frame(self)
@@ -99,31 +106,31 @@ class AplikasiParkir(tk.Tk):
 
         # Hasil
         self.frame_hasil = ttk.LabelFrame(self, text="Hasil", padding=10)
-        self.frame_hasil.grid(row=7, column=0, columnspan=3, sticky="ew", pady=(5, 10))
+        self.frame_hasil.grid(row=7, column=0, columnspan=3, sticky="nsew", pady=(5, 10))
 
         self.lbl_hasil = tk.Label(
             self.frame_hasil, text="-", justify="left", anchor="w",
-            font=("Consolas", 10), width=44,
+            font=("Consolas", 10),
         )
-        self.lbl_hasil.pack(anchor="w")
+        self.lbl_hasil.pack(fill="x", anchor="w")
 
         self.lbl_total = tk.Label(
-            self.frame_hasil, text="Total: Rp 0", font=("Arial", 14, "bold"), fg="#0a7d2c"
+            self.frame_hasil, text="Total: Rp 0", font=("Arial", 14, "bold"), fg="#0a7d2c", anchor="w"
         )
-        self.lbl_total.pack(anchor="w", pady=(6, 0))
+        self.lbl_total.pack(fill="x", anchor="w", pady=(6, 0))
 
         # Tabel tarif
         frame_tarif = ttk.LabelFrame(self, text="Daftar Tarif", padding=10)
-        frame_tarif.grid(row=8, column=0, columnspan=3, sticky="ew")
+        frame_tarif.grid(row=8, column=0, columnspan=3, sticky="nsew")
 
         kolom = ("Jenis", "Jam Pertama", "Jam Berikutnya", "Maks/Hari")
         tabel = ttk.Treeview(frame_tarif, columns=kolom, show="headings", height=3)
         for k in kolom:
             tabel.heading(k, text=k)
-            tabel.column(k, width=100, anchor="center")
+            tabel.column(k, width=100, anchor="center", stretch=True)
         for jenis, (a, b, c) in TARIF.items():
             tabel.insert("", "end", values=(jenis, rupiah(a), rupiah(b), rupiah(c)))
-        tabel.pack()
+        tabel.pack(fill="both", expand=True)
 
     def hitung(self):
         plat = self.var_plat.get().strip().upper()
